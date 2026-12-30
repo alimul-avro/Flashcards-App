@@ -22,11 +22,41 @@ const translations = {
     }
 };
 
-// Initial state
-let cards = [
+const STORAGE_KEY = 'flashcards-app.cards';
+
+const defaultCards = [
     { question: "What is the capital of France?", answer: "Paris" },
     { question: "What is 2 + 2?", answer: "4" }
 ];
+
+// A deck is valid when it has at least one card and every card has text
+function isValidDeck(value) {
+    return Array.isArray(value) && value.length > 0 && value.every(card =>
+        card !== null && typeof card === 'object' &&
+        typeof card.question === 'string' && card.question.trim() !== '' &&
+        typeof card.answer === 'string' && card.answer.trim() !== '');
+}
+
+function loadCards() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (isValidDeck(saved)) return saved;
+    } catch (error) {
+        console.warn('Saved cards could not be read.', error);
+    }
+    return defaultCards;
+}
+
+function saveCards() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    } catch (error) {
+        console.warn('Cards could not be saved.', error);
+    }
+}
+
+// Initial state
+let cards = loadCards();
 let currentIndex = 0;
 let currentLanguage = 'en';
 
@@ -112,6 +142,7 @@ elements.addCardBtn.addEventListener('click', () => {
 
     if (question && answer) {
         cards.push({ question, answer });
+        saveCards();
         currentIndex = cards.length - 1;
         showCard();
         elements.questionInput.value = '';
@@ -136,19 +167,21 @@ elements.importFile.addEventListener('change', (e) => {
         reader.onload = (event) => {
             try {
                 const importedCards = JSON.parse(event.target.result);
-                if (Array.isArray(importedCards) && importedCards.length > 0) {
-                    cards = importedCards;
-                    currentIndex = 0;
-                    showCard();
-                }
+                if (!isValidDeck(importedCards)) throw new Error('Invalid deck');
+                cards = importedCards.map(({ question, answer }) => ({ question, answer }));
+                saveCards();
+                currentIndex = 0;
+                showCard();
             } catch (error) {
                 alert('Error importing cards. Please check the file format.');
             }
         };
         reader.readAsText(file);
+        e.target.value = ''; // Allow choosing the same file again
     }
 });
 
 // Initialize
 updateLanguage();
+showCard();
 showCard(); 
