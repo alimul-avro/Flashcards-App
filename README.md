@@ -12,6 +12,20 @@
 
 ---
 
+<!-- tour:start (made from the release notes and the tour on alimul-avro.github.io, so edit it there) -->
+## Try it live
+
+Make, study and share question cards. **[Open Flashcards](https://alimul-avro.github.io/flashcards/)**. It is free and runs in your browser.
+
+<a href="https://alimul-avro.github.io/flashcards/"><img src="https://alimul-avro.github.io/home/img/tool-flashcards.webp" width="560" alt="Flashcards" /></a>
+
+### How to use it
+
+1. Type a question and an answer, then add the card.
+2. Click a card to flip it, and use the arrows to move through the deck.
+3. Export the deck to keep a copy.
+<!-- tour:end -->
+
 ## Features
 
 - Flip and review multilingual flashcards directly in the browser.
